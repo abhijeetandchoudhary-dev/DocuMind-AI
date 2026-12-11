@@ -52,12 +52,14 @@ class OllamaEmbeddingClient:
     def encode(self, texts: List[str], batch_size: int = 16, normalize_embeddings: bool = True, show_progress_bar: bool = False) -> np.ndarray:
         if not texts:
             return np.empty((0, self._dim), dtype="float32")
+        sess = requests.Session()
+        sess.trust_env = False
         all_vecs = []
         for i in range(0, len(texts), batch_size):
             batch = texts[i : i + batch_size]
             batch_success = False
             try:
-                res = requests.post(
+                res = sess.post(
                     f"{self.base_url}/api/embed",
                     json={"model": self.model_name, "input": batch},
                     timeout=20,
@@ -76,7 +78,7 @@ class OllamaEmbeddingClient:
                 for t in batch:
                     item_vec = None
                     try:
-                        r = requests.post(
+                        r = sess.post(
                             f"{self.base_url}/api/embeddings",
                             json={"model": self.model_name, "prompt": t},
                             timeout=10,

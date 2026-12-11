@@ -13,7 +13,7 @@ from rag import tokenize
 
 REQUEST_TIMEOUT = int(os.environ.get("REQUEST_TIMEOUT", 60))
 OLLAMA_BASE_URL = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")
-OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "llama3.2")
+OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "llama3.2:1b")
 OLLAMA_NUM_CTX = int(os.environ.get("OLLAMA_NUM_CTX", 8192))
 GROQ_MODEL = os.environ.get("GROQ_MODEL", "llama-3.1-8b-instant")
 TOGETHER_MODEL = os.environ.get("TOGETHER_MODEL", "mistralai/Mixtral-8x7B-Instruct-v0.1")
@@ -180,7 +180,9 @@ def stream_huggingface(prompt: str, context: str, api_key: str) -> Generator[str
 def ollama_models(base_url: str = OLLAMA_BASE_URL) -> Optional[List[str]]:
     """Installed Ollama model tags, or None if the server is unreachable."""
     try:
-        resp = requests.get(f"{base_url.rstrip('/')}/api/tags", timeout=2)
+        sess = requests.Session()
+        sess.trust_env = False
+        resp = sess.get(f"{base_url.rstrip('/')}/api/tags", timeout=2)
         resp.raise_for_status()
         return sorted(m["name"] for m in resp.json().get("models", []))
     except (requests.RequestException, ValueError, KeyError):
@@ -193,7 +195,9 @@ def stream_ollama(
     model: str = OLLAMA_MODEL,
     base_url: str = OLLAMA_BASE_URL,
 ) -> Generator[str, None, None]:
-    with requests.post(
+    sess = requests.Session()
+    sess.trust_env = False
+    with sess.post(
         f"{base_url.rstrip('/')}/api/chat",
         json={
             "model": model,

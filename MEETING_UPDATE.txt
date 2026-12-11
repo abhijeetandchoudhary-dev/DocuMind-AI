@@ -1,0 +1,48 @@
+================================================================================
+MEETING UPDATE — PROJECT 2: CHATPDF (DOCUMIND AI — HYBRID RAG STUDIO)
+Folder: A:\tech fortune internship\projects\ChatPDF
+================================================================================
+
+1. WHAT THIS PROJECT DOES
+-----------------------
+DocuMind AI (upgraded from Abdelrahman-Atef-Elsayed/ChatPDF) is an offline,
+privacy-first PDF Q&A assistant using local Ollama models and hybrid retrieval
+to deliver grounded answers with exact page citations.
+
+2. HOW EVERYTHING WORKS (CURRENT ARCHITECTURE)
+----------------------------------------------
+- PDF Extraction & Chunking (rag.py):
+  * Uses PyMuPDF layout-aware extraction for multi-column text and Markdown
+    tables, plus optional Tesseract OCR support for scanned pages.
+  * Structure-aware chunking keeps chunks within page boundaries so every
+    retrieved passage maps accurately to its source page number.
+- Dual Hybrid Retrieval + Evidence Floor (rag.py):
+  * Generates local 768-dim embeddings via Ollama (nomic-embed-text) with a
+    deterministic fallback vector if the embedding server is busy.
+  * Combines dense FAISS (IndexFlatIP) vector search with sparse BM25Okapi
+    keyword search using Reciprocal Rank Fusion (RRF, k=60) and an optional
+    cross-encoder reranker.
+  * Enforces an anti-hallucination evidence floor: declines ungrounded queries
+    before spending LLM inference cycles.
+- LLM Gateway & UI (providers.py + app.py):
+  * Streams responses from local Ollama (default: llama3.2:1b), with optional
+    cloud fallback support.
+  * Split-studio Streamlit dashboard with real-time streaming, prompt chips,
+    saved FAISS+BM25 index persistence, and Markdown/PDF transcript export.
+
+3. KEY CHANGES MADE FROM THE ORIGINAL VERSION
+---------------------------------------------
+- Redesigned UI and rebranded to DocuMind AI (commits 037e199, 5389bd6).
+- Replaced heavy Torch/Sentence-Transformers-only pipeline with lightweight
+  Ollama local embeddings (nomic-embed-text) + non-blocking embedding flow so
+  chat activates immediately after chunking.
+- Added PyMuPDF table/multi-column extraction, RRF hybrid fusion, evidence floor,
+  index library save/reload, and transcript export.
+
+4. CURRENT STATUS (FOR MEETING)
+-------------------------------
+- Status: Working and verified earlier on port 8501; synced on GitHub at
+  https://github.com/abhijeetandchoudhary-dev/DocuMind-AI (commit 5389bd6).
+- Next Planned Step (if requested): Redesign UI away from Streamlit to match
+  the custom FastAPI SPA style used in Kllama and GenAI Document Assistant.
+================================================================================

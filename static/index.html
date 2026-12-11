@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChatPDF — Midnight Violet 3-Pane RAG Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <canvas id="particle-canvas" aria-hidden="true"></canvas>
+  <div id="click-reveal-overlay" aria-hidden="true"></div>
+
+  <div class="violet-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-orb">◈</div>
+        <div>
+          <div class="brand-title">ChatPDF Studio</div>
+          <div class="brand-sub">FAISS + BM25 Hybrid RRF • 3D Page Flythrough</div>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <select id="provider-select" class="input compact"></select>
+        <select id="model-select" class="input compact"></select>
+        <input type="password" id="api-key-input" class="input compact hidden" placeholder="API Key" />
+        <label class="toggle-chip"><input type="checkbox" id="hybrid-toggle" checked /> Hybrid RRF</label>
+        <div class="status-pill offline" id="status-pill">
+          <span class="dot"></span>
+          <span id="status-text">Checking Ollama...</span>
+        </div>
+        <button class="btn-subtle momentum-btn" id="btn-theme">☀️ Light</button>
+        <button class="btn-subtle momentum-btn active" id="btn-fx">✨ FX</button>
+      </div>
+    </header>
+
+    <div class="three-pane">
+      <aside class="pane pane-left">
+        <div class="upload-bar">
+          <label class="btn-primary momentum-btn" for="pdf-upload-input">＋ Upload PDF(s)</label>
+          <input type="file" id="pdf-upload-input" accept=".pdf" multiple hidden />
+          <label class="toggle-chip"><input type="checkbox" id="ocr-toggle" checked /> OCR</label>
+          <select id="active-pdf-select" class="input compact" style="flex:1;"></select>
+        </div>
+
+        <div class="index-bar">
+          <input type="text" id="index-name-input" class="input compact" placeholder="Index name..." style="flex:1;" />
+          <button class="btn-subtle momentum-btn" id="btn-save-index">Save Index</button>
+          <select id="saved-indexes-select" class="input compact" style="max-width:130px;"></select>
+          <button class="btn-subtle momentum-btn" id="btn-load-index">Load</button>
+          <button class="btn-subtle momentum-btn" id="btn-del-index" title="Delete index">🗑</button>
+        </div>
+
+        <div class="pdf-viewer-wrap">
+          <div class="viewer-empty" id="pdf-viewer-empty">
+            Upload a PDF or load a saved index to inspect pages live here. Clicking any citation jumps straight to that page.
+          </div>
+          <iframe id="pdf-iframe" class="pdf-iframe hidden" title="Live PDF Reader"></iframe>
+        </div>
+      </aside>
+
+      <main class="pane pane-center">
+        <div class="chat-head">
+          <div class="meta-badges">
+            <span class="badge" id="chunks-badge">0 chunks</span>
+            <span class="badge" id="docs-badge">0 docs</span>
+          </div>
+          <div class="export-row">
+            <button class="btn-subtle momentum-btn" id="btn-export-md">Export .md</button>
+            <button class="btn-subtle momentum-btn" id="btn-export-pdf">Export .pdf</button>
+            <button class="btn-subtle momentum-btn" id="btn-clear-chat">Clear</button>
+          </div>
+        </div>
+
+        <div class="chat-stream" id="chat-stream">
+          <div class="chat-welcome">
+            <h2>Ask grounded questions with RRF Hybrid Search</h2>
+            <p class="muted">Responses are verified against an anti-hallucination evidence floor and linked to exact pages.</p>
+            <div class="prompt-chips">
+              <button class="chip momentum-btn">Summarize the main points of this document.</button>
+              <button class="chip momentum-btn">What key figures, dates, or tables appear?</button>
+              <button class="chip momentum-btn">List the main conclusions with page numbers.</button>
+            </div>
+          </div>
+        </div>
+
+        <form class="chat-dock" id="chat-form">
+          <textarea id="chat-input" rows="2" placeholder="Ask a question grounded in your PDF(s)..."></textarea>
+          <button type="submit" class="btn-primary momentum-btn" id="btn-send">Ask ↗</button>
+        </form>
+      </main>
+
+      <aside class="pane pane-right">
+        <div class="fly-head">
+          <div>
+            <h3>3D Page Flythrough</h3>
+            <span class="muted">Scroll or slide to fly through retrieved source chunks</span>
+          </div>
+          <span class="badge" id="fly-counter">0 / 0</span>
+        </div>
+
+        <div class="fly-controls">
+          <button class="btn-subtle momentum-btn" id="fly-prev">▲ Closer</button>
+          <input type="range" id="fly-slider" min="0" max="0" value="0" style="flex:1;" />
+          <button class="btn-subtle momentum-btn" id="fly-next">▼ Deeper</button>
+        </div>
+
+        <div class="fly-viewport" id="fly-viewport">
+          <div class="fly-stage" id="fly-stage">
+            <div class="viewer-empty">Ask a question to populate retrieved source chunks in 3D Z-depth.</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="/static/effects.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
+
