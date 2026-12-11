@@ -69,7 +69,7 @@
 
       updateSavedIndexes(d.saved_indexes || []);
       updateActiveDocsUI(d.active_docs || [], d.total_chunks || 0);
-    } catch {}
+    } catch { }
   }
 
   function updateSavedIndexes(indexes) {
