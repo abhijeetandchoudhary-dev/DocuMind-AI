@@ -1,4 +1,4 @@
-"""FastAPI backend for ChatPDF (DocuMind AI — Midnight Violet 3-Pane PDF Reader)."""
+"""FastAPI backend for DocuMind AI (Midnight Violet 3-Pane PDF Reader)."""
 
 from __future__ import annotations
 
@@ -66,7 +66,7 @@ class TranscriptRequest(BaseModel):
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="ChatPDF — Violet 3-Pane RAG Studio", version="3.0.0")
+    app = FastAPI(title="DocuMind AI — Midnight Violet 3-Pane RAG Studio", version="3.0.0")
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -217,7 +217,7 @@ def create_app() -> FastAPI:
 
     @app.post("/api/transcript")
     def export_transcript(req: TranscriptRequest) -> Response:
-        lines = ["# ChatPDF Grounded Transcript", ""]
+        lines = ["# DocuMind AI Grounded Transcript", ""]
         for m in req.messages:
             lines.append(f"## {m.get('role', 'user').title()}")
             lines.append(m.get("content", ""))
@@ -232,12 +232,12 @@ def create_app() -> FastAPI:
             return Response(
                 content=pdf_bytes,
                 media_type="application/pdf",
-                headers={"Content-Disposition": 'attachment; filename="chatpdf_transcript.pdf"'},
+                headers={"Content-Disposition": 'attachment; filename="documind_transcript.pdf"'},
             )
         return PlainTextResponse(
             content=md_text,
             media_type="text/markdown; charset=utf-8",
-            headers={"Content-Disposition": 'attachment; filename="chatpdf_transcript.md"'},
+            headers={"Content-Disposition": 'attachment; filename="documind_transcript.md"'},
         )
 
     return app

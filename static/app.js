@@ -1,5 +1,5 @@
 /**
- * ChatPDF — Midnight Violet 3-Pane RAG Studio Frontend
+ * DocuMind AI — Midnight Violet 3-Pane RAG Studio Frontend
  */
 (() => {
   const state = {
@@ -245,7 +245,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = fmt === "pdf" ? "chatpdf_transcript.pdf" : "chatpdf_transcript.md";
+      a.download = fmt === "pdf" ? "documind_transcript.pdf" : "documind_transcript.md";
       a.click();
       URL.revokeObjectURL(url);
     }

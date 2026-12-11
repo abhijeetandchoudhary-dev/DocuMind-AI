@@ -55,5 +55,5 @@ def test_chatpdf_upload_search_stream_and_transcript() -> None:
 
     md = client.post("/api/transcript", json={"messages": [{"role": "user", "content": "Hi"}], "fmt": "md"})
     assert md.status_code == 200
-    assert "# ChatPDF Grounded Transcript" in md.text
+    assert "# DocuMind AI Grounded Transcript" in md.text
 
