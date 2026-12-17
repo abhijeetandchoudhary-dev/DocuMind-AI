@@ -21,13 +21,15 @@ def test_chatpdf_index_and_health() -> None:
     client = TestClient(create_app())
     r = client.get("/")
     assert r.status_code == 200
-    assert "Midnight Violet 3-Pane RAG Studio" in r.text
+    assert "DocuMind AI — Obsidian Instrument RAG Studio" in r.text
 
     with patch("server.ollama_models", return_value=["llama3.2:1b", "nomic-embed-text:latest"]):
         h = client.get("/api/health")
     assert h.status_code == 200
     assert h.json()["ollama_connected"] is True
     assert "llama3.2:1b" in h.json()["models"]
+    assert "doc_manifest" in h.json()
+    assert "saved_index_details" in h.json()
 
 
 def test_chatpdf_upload_search_stream_and_transcript() -> None:

@@ -4,124 +4,593 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DocuMind AI — Midnight Violet 3-Pane RAG Studio</title>
+  <title>DocuMind AI — Obsidian Instrument RAG Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
     rel="stylesheet" />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 
 <body>
+  <!-- Ambient Procedural Field & Liquid Cursor Spotlight -->
+  <div id="cursor-spotlight" aria-hidden="true"></div>
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
   <canvas id="particle-canvas" aria-hidden="true"></canvas>
-  <div id="click-reveal-overlay" aria-hidden="true"></div>
 
-  <div class="violet-shell">
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-orb">◈</div>
-        <div>
-          <div class="brand-title">DocuMind AI</div>
-          <div class="brand-sub">FAISS + BM25 Hybrid RRF • 3D Page Flythrough</div>
-        </div>
-      </div>
+  <div class="app-shell">
+    <!-- Top Floating Magnetic Command Rail -->
+    <header class="rail-wrap">
+      <nav class="command-rail" aria-label="Primary Navigation">
+        <a href="#overview" class="brand-anchor magnetic" data-nav="overview">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="3" width="8" height="8" stroke="var(--accent-vermilion)" stroke-width="1.8" />
+              <rect x="13" y="3" width="8" height="8" stroke="currentColor" stroke-width="1.5" />
+              <rect x="3" y="13" width="8" height="8" stroke="currentColor" stroke-width="1.5" />
+              <circle cx="17" cy="17" r="3.5" fill="var(--accent-emerald)" />
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <span class="brand-name">DocuMind AI</span>
+            <span class="brand-tag">OBSIDIAN INSTRUMENT</span>
+          </span>
+        </a>
 
-      <div class="top-controls">
-        <select id="provider-select" class="input compact"></select>
-        <select id="model-select" class="input compact"></select>
-        <input type="password" id="api-key-input" class="input compact hidden" placeholder="API Key" />
-        <label class="toggle-chip"><input type="checkbox" id="hybrid-toggle" checked /> Hybrid RRF</label>
-        <div class="status-pill offline" id="status-pill">
-          <span class="dot"></span>
-          <span id="status-text">Checking Ollama...</span>
+        <!-- Segmented Navigation -->
+        <div class="nav-segment" role="tablist" aria-label="Workspace Views">
+          <span class="nav-indicator" id="nav-indicator" aria-hidden="true"></span>
+          <button type="button" class="nav-tab active" data-view="overview" role="tab" aria-selected="true">
+            Overview
+          </button>
+          <button type="button" class="nav-tab" data-view="studio" role="tab" aria-selected="false">
+            Studio
+          </button>
+          <button type="button" class="nav-tab" data-view="vault" role="tab" aria-selected="false">
+            Index Vault
+          </button>
         </div>
-        <button class="btn-subtle momentum-btn" id="btn-theme">☀️ Light</button>
-        <button class="btn-subtle momentum-btn active" id="btn-fx">✨ FX</button>
-      </div>
+
+        <!-- Trailing Telemetry & Controls -->
+        <div class="rail-actions">
+          <div class="engine-controls">
+            <select id="provider-select" class="ctrl-select" aria-label="AI Provider"></select>
+            <select id="model-select" class="ctrl-select" aria-label="Local Model"></select>
+            <input type="password" id="api-key-input" class="ctrl-input hidden" placeholder="API Key..." aria-label="Provider API Key" />
+          </div>
+
+          <button type="button" id="rrf-pill" class="telemetry-chip active" title="Toggle Hybrid FAISS + BM25 RRF Search">
+            <span class="led"></span>
+            <span>RRF</span>
+          </button>
+
+          <div class="status-pill offline" id="status-pill" title="Inference Engine Status">
+            <span class="status-pulse"></span>
+            <span id="status-text">Checking Ollama...</span>
+          </div>
+
+          <button type="button" id="btn-fx" class="icon-btn active" title="Toggle Motion & 3D FX" aria-label="Toggle Motion FX">
+            FX
+          </button>
+          <button type="button" id="btn-theme" class="icon-btn" title="Switch Dark / Light Theme" aria-label="Switch Theme">
+            ☾
+          </button>
+        </div>
+      </nav>
     </header>
 
-    <div class="three-pane">
-      <aside class="pane pane-left">
-        <div class="upload-bar">
-          <label class="btn-primary momentum-btn" for="pdf-upload-input">＋ Upload PDF(s)</label>
-          <input type="file" id="pdf-upload-input" accept=".pdf" multiple hidden />
-          <label class="toggle-chip"><input type="checkbox" id="ocr-toggle" checked /> OCR</label>
-          <select id="active-pdf-select" class="input compact" style="flex:1;"></select>
-        </div>
+    <!-- ====================================================================== -->
+    <!-- VIEW 1: EDITORIAL ARRIVAL & INTERACTIVE PIPELINE OVERVIEW              -->
+    <!-- ====================================================================== -->
+    <main id="view-overview" class="view active" aria-label="Overview">
+      <div class="overview-container">
+        <section class="hero-grid">
+          <!-- Left Editorial Column -->
+          <div class="hero-left">
+            <div class="eyebrow-pill reveal-item">
+              <span class="led vermilion"></span>
+              <span>LOCAL-FIRST HYBRID RAG STUDIO &bull; v4.0</span>
+            </div>
 
-        <div class="index-bar">
-          <input type="text" id="index-name-input" class="input compact" placeholder="Index name..." style="flex:1;" />
-          <button class="btn-subtle momentum-btn" id="btn-save-index">Save Index</button>
-          <select id="saved-indexes-select" class="input compact" style="max-width:130px;"></select>
-          <button class="btn-subtle momentum-btn" id="btn-load-index">Load</button>
-          <button class="btn-subtle momentum-btn" id="btn-del-index" title="Delete index">🗑</button>
-        </div>
+            <h1 class="hero-headline reveal-item">
+              Read Deeply.<br />
+              <span class="serif-italic accent-text">Cite Every Fact.</span>
+            </h1>
 
-        <div class="pdf-viewer-wrap">
-          <div class="viewer-empty" id="pdf-viewer-empty">
-            Upload a PDF or load a saved index to inspect pages live here. Clicking any citation jumps straight to that
-            page.
-          </div>
-          <iframe id="pdf-iframe" class="pdf-iframe hidden" title="Live PDF Reader"></iframe>
-        </div>
-      </aside>
+            <p class="hero-sub reveal-item">
+              Precision document intelligence engineered for air-gapped privacy. Parse multi-column layouts and tables,
+              fuse dense FAISS vectors with BM25 lexical rankings, and stream verified page-grounded answers locally.
+            </p>
 
-      <main class="pane pane-center">
-        <div class="chat-head">
-          <div class="meta-badges">
-            <span class="badge" id="chunks-badge">0 chunks</span>
-            <span class="badge" id="docs-badge">0 docs</span>
-          </div>
-          <div class="export-row">
-            <button class="btn-subtle momentum-btn" id="btn-export-md">Export .md</button>
-            <button class="btn-subtle momentum-btn" id="btn-export-pdf">Export .pdf</button>
-            <button class="btn-subtle momentum-btn" id="btn-clear-chat">Clear</button>
-          </div>
-        </div>
+            <div class="hero-cta-row reveal-item">
+              <button type="button" id="btn-launch-studio" class="btn-vermilion magnetic momentum-btn">
+                <span>Launch Studio</span>
+                <span class="arrow">→</span>
+              </button>
+              <a href="#pipeline-telemetry" id="btn-inspect-pipeline" class="btn-arch magnetic momentum-btn">
+                INSPECT PIPELINE
+              </a>
+              <button type="button" id="btn-open-vault" class="btn-arch magnetic momentum-btn">
+                INDEX VAULT
+              </button>
+            </div>
 
-        <div class="chat-stream" id="chat-stream">
-          <div class="chat-welcome">
-            <h2>Ask grounded questions with RRF Hybrid Search</h2>
-            <p class="muted">Responses are verified against an anti-hallucination evidence floor and linked to exact
-              pages.</p>
-            <div class="prompt-chips">
-              <button class="chip momentum-btn">Summarize the main points of this document.</button>
-              <button class="chip momentum-btn">What key figures, dates, or tables appear?</button>
-              <button class="chip momentum-btn">List the main conclusions with page numbers.</button>
+            <!-- Interactive Hero Dropzone Portal -->
+            <div class="dropzone-portal reveal-item" id="hero-dropzone" role="button" tabindex="0"
+              aria-label="Drop PDF files or click to index">
+              <div class="dropzone-icon">↥</div>
+              <div class="dropzone-meta">
+                <span class="dropzone-title" id="hero-dropzone-title">DROP PDF OR CLICK TO INDEX</span>
+                <span class="dropzone-sub">MULTI-FILE SUPPORT &bull; TABLES &amp; OCR &bull; LOCAL VAULT</span>
+              </div>
+              <span class="mono-tag emerald" id="hero-dropzone-badge">READY</span>
+              <input type="file" id="hero-pdf-input" accept=".pdf" multiple hidden />
             </div>
           </div>
-        </div>
 
-        <form class="chat-dock" id="chat-form">
-          <textarea id="chat-input" rows="2" placeholder="Ask a question grounded in your PDF(s)..."></textarea>
-          <button type="submit" class="btn-primary momentum-btn" id="btn-send">Ask ↗</button>
-        </form>
-      </main>
+          <!-- Right Interactive 3D Floating PDF Stack & Grounding Viewport -->
+          <div class="hero-right reveal-item">
+            <div class="viewport-frame tilt-surface" id="hero-tilt-stage">
+              <div class="viewport-chrome">
+                <span class="mono-label">VIEWPORT // BBOX_GROUNDING</span>
+                <span class="mono-label emerald">[p.14 &bull; 0.94]</span>
+              </div>
 
-      <aside class="pane pane-right">
-        <div class="fly-head">
-          <div>
-            <h3>3D Page Flythrough</h3>
-            <span class="muted">Scroll or slide to fly through retrieved source chunks</span>
+              <div class="pdf-stack-3d">
+                <div class="stack-sheet sheet-back">
+                  <div class="sheet-head">
+                    <span>TECHNICAL_SPEC_V4.PDF</span>
+                    <span>P. 15</span>
+                  </div>
+                  <div class="skeleton-line w-75"></div>
+                  <div class="skeleton-line w-100"></div>
+                  <div class="skeleton-line w-85"></div>
+                  <div class="skeleton-line w-60"></div>
+                </div>
+
+                <div class="stack-sheet sheet-front">
+                  <div class="sheet-head">
+                    <span class="flex-dot"><span class="led emerald"></span>ARCHITECTURE_SPEC.PDF</span>
+                    <span class="mono-tag emerald">[p.14 &bull; 0.94]</span>
+                  </div>
+
+                  <div class="skeleton-line w-65"></div>
+
+                  <div class="bbox-callout emerald-box">
+                    <span class="bbox-tag emerald">RRF_MATCH 0.94</span>
+                    <p>
+                      "Reciprocal Rank Fusion (RRF) merges dense FAISS cosine scores with BM25 lexical rankings at
+                      <code>k=60</code>."
+                    </p>
+                  </div>
+
+                  <div class="bbox-callout vermilion-box">
+                    <span class="mono-label vermilion">BBOX [x:112, y:408] &bull; EVIDENCE_FLOOR_PASSED</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="floating-verify-chip">
+                <span class="led vermilion"></span>
+                <span>Claim Verified</span>
+                <span class="mono-label emerald">[p.14]</span>
+              </div>
+            </div>
           </div>
-          <span class="badge" id="fly-counter">0 / 0</span>
-        </div>
+        </section>
 
-        <div class="fly-controls">
-          <button class="btn-subtle momentum-btn" id="fly-prev">▲ Closer</button>
-          <input type="range" id="fly-slider" min="0" max="0" value="0" style="flex:1;" />
-          <button class="btn-subtle momentum-btn" id="fly-next">▼ Deeper</button>
-        </div>
-
-        <div class="fly-viewport" id="fly-viewport">
-          <div class="fly-stage" id="fly-stage">
-            <div class="viewer-empty">Ask a question to populate retrieved source chunks in 3D Z-depth.</div>
+        <!-- Live Animated 5-Node Hybrid RAG Pipeline Telemetry -->
+        <section class="pipeline-panel reveal-item" id="pipeline-telemetry">
+          <div class="pipeline-head">
+            <span class="mono-label">HYBRID RAG PIPELINE ARCHITECTURE</span>
+            <span class="mono-label emerald" id="overview-engine-telemetry">AIR-GAPPED &bull; ZERO CLOUD TELEMETRY</span>
           </div>
+
+          <div class="pipeline-track">
+            <div class="pipe-node">
+              <div class="pipe-node-top"><span class="led emerald"></span><span>01</span></div>
+              <div class="pipe-node-title">PyMuPDF Layout</div>
+              <div class="pipe-node-sub">Columns &amp; Tables</div>
+            </div>
+            <div class="pipe-wire"><span class="signal-pulse"></span></div>
+
+            <div class="pipe-node">
+              <div class="pipe-node-top"><span class="led emerald"></span><span>02</span></div>
+              <div class="pipe-node-title">Structure Chunks</div>
+              <div class="pipe-node-sub">Page-Bounded</div>
+            </div>
+            <div class="pipe-wire"><span class="signal-pulse delay-1"></span></div>
+
+            <div class="pipe-node active-node">
+              <div class="pipe-node-top"><span class="led vermilion pulse"></span><span>03</span></div>
+              <div class="pipe-node-title">FAISS + BM25 RRF</div>
+              <div class="pipe-node-sub">k=60 Fusion</div>
+            </div>
+            <div class="pipe-wire"><span class="signal-pulse delay-2"></span></div>
+
+            <div class="pipe-node">
+              <div class="pipe-node-top"><span class="led emerald"></span><span>04</span></div>
+              <div class="pipe-node-title">Evidence Floor</div>
+              <div class="pipe-node-sub">Anti-Hallucination</div>
+            </div>
+            <div class="pipe-wire"><span class="signal-pulse delay-3"></span></div>
+
+            <div class="pipe-node">
+              <div class="pipe-node-top"><span class="led emerald"></span><span>05</span></div>
+              <div class="pipe-node-title">Local LLM Stream</div>
+              <div class="pipe-node-sub">Grounded Citations</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3-Card Architectural Bento Grid -->
+        <section class="bento-grid">
+          <article class="bento-card tilt-surface reveal-item">
+            <div class="bento-top">
+              <span class="mono-tag vermilion">01 // RETRIEVAL</span>
+              <span class="bento-num">RRF</span>
+            </div>
+            <h2 class="bento-title">Hybrid Retrieval</h2>
+            <p class="bento-desc">
+              FAISS dense semantic vectors + BM25 lexical matching fused via Reciprocal Rank Fusion for exact numbers,
+              acronyms, and deep conceptual recall.
+            </p>
+            <div class="bento-foot">
+              <span>RRF_K = 60</span>
+              <span class="emerald">DENSE + SPARSE</span>
+            </div>
+          </article>
+
+          <article class="bento-card tilt-surface reveal-item">
+            <div class="bento-top">
+              <span class="mono-tag emerald">02 // PRIVACY</span>
+              <span class="bento-num">LOCAL</span>
+            </div>
+            <h2 class="bento-title">Zero-Cloud Privacy</h2>
+            <p class="bento-desc">
+              100% air-gapped local inference via Ollama (<code>llama3.2:1b</code> &amp; <code>nomic-embed-text</code>).
+              Confidential PDFs never leave your workstation.
+            </p>
+            <div class="bento-foot">
+              <span>127.0.0.1:11434</span>
+              <span class="emerald">AIR-GAPPED</span>
+            </div>
+          </article>
+
+          <article class="bento-card tilt-surface reveal-item">
+            <div class="bento-top">
+              <span class="mono-tag vermilion">03 // AUDITABLE</span>
+              <span class="bento-num">3D</span>
+            </div>
+            <h2 class="bento-title">3D Evidence Grounding</h2>
+            <p class="bento-desc">
+              Every answer links directly to ranked passages in an interactive 3D Z-depth stage and jumps the live PDF
+              reader straight to the cited page.
+            </p>
+            <div class="bento-foot">
+              <span>PAGE_BOUNDED</span>
+              <span class="emerald">100% VERIFIABLE</span>
+            </div>
+          </article>
+        </section>
+      </div>
+    </main>
+
+    <!-- ====================================================================== -->
+    <!-- VIEW 2: INTELLIGENCE STUDIO (3-PANE WORKSPACE)                         -->
+    <!-- ====================================================================== -->
+    <main id="view-studio" class="view" aria-label="Intelligence Studio">
+      <!-- Mobile Pane Switcher -->
+      <div class="mobile-pane-tabs" id="mobile-pane-tabs">
+        <button type="button" class="mobile-pane-btn active" data-pane="pane-docs">Documents</button>
+        <button type="button" class="mobile-pane-btn" data-pane="pane-chat">Dialogue</button>
+        <button type="button" class="mobile-pane-btn" data-pane="pane-fly">3D Evidence</button>
+      </div>
+
+      <div class="studio-grid">
+        <!-- LEFT PANE: DOCUMENT LIBRARY & LIVE PDF READER -->
+        <section class="studio-pane pane-docs active-mobile" id="pane-docs">
+          <div class="pane-header">
+            <div>
+              <span class="mono-label">DOCUMENT DECK</span>
+              <h2 class="pane-title">Sources &amp; Reader</h2>
+            </div>
+            <div class="badge-pair">
+              <span class="mono-tag" id="docs-badge">0 DOCS</span>
+              <span class="mono-tag emerald" id="chunks-badge">0 CHUNKS</span>
+            </div>
+          </div>
+
+          <!-- Upload Dropbar -->
+          <div class="studio-dropbar" id="studio-dropzone" role="button" tabindex="0">
+            <div class="dropbar-left">
+              <span class="dropbar-icon">↥</span>
+              <div>
+                <div class="dropbar-title" id="studio-upload-label">Drop PDFs or Click to Add</div>
+                <div class="dropbar-sub">PyMuPDF + Local Embeddings</div>
+              </div>
+            </div>
+            <div class="dropbar-actions" onclick="event.stopPropagation()">
+              <label class="mini-check" title="Run OCR on scanned pages">
+                <input type="checkbox" id="ocr-toggle" checked />
+                <span>OCR</span>
+              </label>
+            </div>
+            <input type="file" id="pdf-upload-input" accept=".pdf" multiple hidden />
+          </div>
+
+          <!-- Active Loaded Documents (Click to preview, checkbox to filter RAG scope) -->
+          <div class="doc-scope-list" id="doc-scope-list">
+            <div class="scope-empty">No PDFs indexed yet. Upload a document or load a snapshot from Index Vault.</div>
+          </div>
+
+          <!-- Embedded PDF Reader Toolbar + Viewport -->
+          <div class="reader-shell">
+            <div class="reader-toolbar">
+              <select id="active-pdf-select" class="reader-select" aria-label="Active Document"></select>
+              <div class="page-stepper">
+                <button type="button" id="btn-page-prev" class="step-btn" title="Previous Page">‹</button>
+                <span class="mono-label" id="page-indicator">P. 1</span>
+                <button type="button" id="btn-page-next" class="step-btn" title="Next Page">›</button>
+              </div>
+            </div>
+
+            <div class="reader-body">
+              <div class="reader-empty" id="pdf-viewer-empty">
+                <span class="mono-label vermilion">READER STANDBY</span>
+                <p>Upload a PDF or load a saved index to inspect pages live. Clicking any citation pill jumps directly to that page.</p>
+              </div>
+              <iframe id="pdf-iframe" class="pdf-iframe hidden" title="Live PDF Reader"></iframe>
+              <div id="chunk-fallback-reader" class="chunk-fallback-reader hidden"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CENTER PANE: GROUNDED SYNTHESIS DIALOGUE -->
+        <section class="studio-pane pane-chat" id="pane-chat">
+          <!-- Live 4-Node Agentic Pipeline Strip -->
+          <div class="agent-strip" id="agent-strip" aria-label="Live RAG Pipeline Status">
+            <div class="agent-node" data-stage="embed">
+              <span class="led"></span>
+              <span class="agent-name">Embed</span>
+              <span class="agent-ms" id="stage-embed-ms">—</span>
+            </div>
+            <span class="agent-arrow">→</span>
+            <div class="agent-node" data-stage="search">
+              <span class="led"></span>
+              <span class="agent-name">FAISS+BM25</span>
+              <span class="agent-ms" id="stage-search-ms">—</span>
+            </div>
+            <span class="agent-arrow">→</span>
+            <div class="agent-node" data-stage="floor">
+              <span class="led"></span>
+              <span class="agent-name">Floor</span>
+              <span class="agent-ms" id="stage-floor-ms">—</span>
+            </div>
+            <span class="agent-arrow">→</span>
+            <div class="agent-node" data-stage="stream">
+              <span class="led"></span>
+              <span class="agent-name">Stream</span>
+              <span class="agent-ms" id="stage-stream-ms">—</span>
+            </div>
+          </div>
+
+          <!-- Dialogue Header & Actions -->
+          <div class="dialogue-bar">
+            <span class="mono-label" id="active-scope-label">GROUNDED SYNTHESIS &bull; FLOOR <span id="inline-floor-val">0.15</span></span>
+            <div class="dialogue-actions">
+              <button type="button" id="btn-tuning-jump" class="btn-micro" title="Open Precision Tuning & Index Vault">Tune ⚙</button>
+              <button type="button" id="btn-export-md" class="btn-micro">Export .md</button>
+              <button type="button" id="btn-export-pdf" class="btn-micro">Export .pdf</button>
+              <button type="button" id="btn-clear-chat" class="btn-micro danger">Clear</button>
+            </div>
+          </div>
+
+          <!-- Conversation Stream -->
+          <div class="chat-stream" id="chat-stream">
+            <div class="chat-welcome">
+              <span class="mono-tag emerald">ANTI-HALLUCINATION ACTIVE</span>
+              <h2>Ask Grounded Questions</h2>
+              <p>
+                Every response is strictly synthesized from passages clearing your evidence floor, with interactive
+                citations mapped to the 3D Evidence Stage and PDF Reader.
+              </p>
+              <div class="quick-chips">
+                <button type="button" class="chip momentum-btn">Summarize the main points and conclusions.</button>
+                <button type="button" class="chip momentum-btn">Extract key figures, dates, and tables with page numbers.</button>
+                <button type="button" class="chip momentum-btn">What risks, assumptions, or limitations are mentioned?</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Prompt Dock -->
+          <form class="prompt-dock" id="chat-form">
+            <textarea id="chat-input" rows="2" placeholder="Ask across indexed PDFs... (⌘K / Ctrl+K to focus, Enter to send)"></textarea>
+            <button type="submit" id="btn-send" class="btn-vermilion momentum-btn">
+              <span>Synthesize</span>
+              <span>↗</span>
+            </button>
+          </form>
+        </section>
+
+        <!-- RIGHT PANE: 3D SPATIAL EVIDENCE FLYTHROUGH -->
+        <section class="studio-pane pane-fly" id="pane-fly">
+          <div class="pane-header">
+            <div>
+              <span class="mono-label">Z-DEPTH INSPECTOR</span>
+              <h2 class="pane-title">3D Evidence Flythrough</h2>
+            </div>
+            <span class="mono-tag emerald" id="fly-counter">0 / 0</span>
+          </div>
+
+          <div class="fly-viewport" id="fly-viewport">
+            <div class="fly-stage" id="fly-stage">
+              <div class="reader-empty">
+                <span class="mono-label">3D STAGE READY</span>
+                <p>Submit a query to project ranked FAISS + BM25 passages in interactive 3D Z-depth. Scroll or scrub to fly through evidence.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="fly-deck-controls">
+            <div class="fly-slider-labels">
+              <span>CLOSER</span>
+              <span id="fly-depth-readout">INDEX 0</span>
+              <span>DEEPER</span>
+            </div>
+            <div class="fly-slider-row">
+              <button type="button" id="fly-prev" class="step-btn momentum-btn" title="Closer Passage">▲</button>
+              <input type="range" id="fly-slider" class="obsidian-slider" min="0" max="0" step="0.01" value="0" aria-label="3D Evidence Depth Scrub" />
+              <button type="button" id="fly-next" class="step-btn momentum-btn" title="Deeper Passage">▼</button>
+            </div>
+            <button type="button" id="btn-jump-active-source" class="btn-arch full-width momentum-btn" disabled>
+              <span>Jump to Cited Page in Reader</span>
+              <span>⌖</span>
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ====================================================================== -->
+    <!-- VIEW 3: INDEX VAULT & PRECISION LAB                                    -->
+    <!-- ====================================================================== -->
+    <main id="view-vault" class="view" aria-label="Index Vault and Precision Lab">
+      <div class="vault-container">
+        <div class="vault-grid">
+          <!-- Left: Persistent Vector Vault -->
+          <section class="vault-section">
+            <div class="section-head">
+              <div>
+                <div class="eyebrow-inline"><span class="led vermilion"></span><span>LOCAL STORAGE // SNAPSHOTS</span></div>
+                <h1 class="section-title">Persistent Vector Vault</h1>
+              </div>
+              <span class="mono-tag">FAISS + BM25 HYBRID</span>
+            </div>
+
+            <div class="save-snapshot-card">
+              <label for="index-name-input" class="mono-label">SAVE ACTIVE WORKSPACE SNAPSHOT</label>
+              <div class="save-row">
+                <input type="text" id="index-name-input" class="vault-input" placeholder="e.g. research-papers-v1" />
+                <button type="button" id="btn-save-index" class="btn-vermilion momentum-btn">Save Index</button>
+              </div>
+            </div>
+
+            <div class="vault-cards-grid" id="vault-grid">
+              <div class="vault-empty">No saved indexes found yet under <code>data/</code>.</div>
+            </div>
+          </section>
+
+          <!-- Right: Precision Lab & Document Manifest -->
+          <section class="vault-section">
+            <div class="section-head">
+              <div>
+                <div class="eyebrow-inline"><span class="led emerald"></span><span>PRECISION LAB // TELEMETRY</span></div>
+                <h2 class="section-title">Retrieval Tuning &amp; Manifest</h2>
+              </div>
+            </div>
+
+            <div class="precision-panel">
+              <!-- Top-K Slider -->
+              <div class="control-block">
+                <div class="control-row">
+                  <label for="topk-slider" class="control-label">Top-K Passages</label>
+                  <span class="mono-tag vermilion" id="topk-readout">06</span>
+                </div>
+                <input type="range" id="topk-slider" class="obsidian-slider" min="1" max="15" step="1" value="6" />
+                <div class="scale-labels">
+                  <span>01 FOCUSED</span>
+                  <span>06 BALANCED</span>
+                  <span>15 BROAD</span>
+                </div>
+              </div>
+
+              <div class="hairline"></div>
+
+              <!-- Evidence Floor Slider -->
+              <div class="control-block">
+                <div class="control-row">
+                  <label for="floor-slider" class="control-label">Anti-Hallucination Evidence Floor</label>
+                  <span class="mono-tag emerald" id="floor-readout">0.15</span>
+                </div>
+                <input type="range" id="floor-slider" class="obsidian-slider emerald-thumb" min="0" max="100" step="1" value="15" />
+                <div class="threshold-meter">
+                  <div class="meter-rejected" id="meter-rejected" style="width: 15%;"></div>
+                  <div class="meter-accepted" id="meter-accepted" style="width: 85%;"></div>
+                </div>
+                <div class="scale-labels">
+                  <span class="vermilion">REJECTED (&lt; FLOOR)</span>
+                  <span class="emerald">VERIFIED (≥ FLOOR)</span>
+                </div>
+              </div>
+
+              <div class="hairline"></div>
+
+              <!-- Hardware Switches -->
+              <div class="switch-grid">
+                <div class="switch-card">
+                  <div>
+                    <div class="switch-title">Hybrid RRF Fusion</div>
+                    <div class="mono-label emerald">FAISS + BM25 (k=60)</div>
+                  </div>
+                  <button type="button" id="vault-hybrid-switch" class="hw-switch on" role="switch" aria-checked="true">
+                    <span class="hw-knob"></span>
+                  </button>
+                </div>
+
+                <div class="switch-card">
+                  <div>
+                    <div class="switch-title">Deep Scanned OCR</div>
+                    <div class="mono-label">Tesseract Fallback</div>
+                  </div>
+                  <button type="button" id="vault-ocr-switch" class="hw-switch on" role="switch" aria-checked="true">
+                    <span class="hw-knob"></span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Real-time Document Manifest Table -->
+            <div class="manifest-card">
+              <div class="manifest-head">
+                <span class="mono-label">LOADED DOCUMENT MANIFEST</span>
+                <span class="mono-tag" id="manifest-count">0 FILES</span>
+              </div>
+              <div class="manifest-table-wrap">
+                <table class="manifest-table">
+                  <thead>
+                    <tr>
+                      <th>DOCUMENT</th>
+                      <th class="num">PAGES</th>
+                      <th class="num">CHUNKS</th>
+                      <th class="num">TABLES</th>
+                      <th class="num">CHARS</th>
+                    </tr>
+                  </thead>
+                  <tbody id="manifest-tbody">
+                    <tr>
+                      <td colspan="5" class="manifest-empty">No documents currently loaded in memory.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
         </div>
-      </aside>
-    </div>
+      </div>
+    </main>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+      <button type="button" class="m-nav-btn active" data-view="overview">Overview</button>
+      <button type="button" class="m-nav-btn" data-view="studio">Studio</button>
+      <button type="button" class="m-nav-btn" data-view="vault">Index Vault</button>
+    </nav>
   </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
 
   <script src="/static/effects.js"></script>
   <script src="/static/app.js"></script>
