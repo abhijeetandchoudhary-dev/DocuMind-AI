@@ -113,6 +113,16 @@ Open your browser at `http://localhost:8502`.
 
 ---
 
+## Running Tests
+
+With the virtual environment created above, run the test suite from the project root:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest
+```
+
+---
+
 ## ⚙️ Configuration (.env)
 
 All settings are optional and can also be adjusted via the sidebar:
