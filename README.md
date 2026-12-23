@@ -127,6 +127,8 @@ With the virtual environment created above, run the test suite from the project 
 
 All settings are optional and can also be adjusted via the sidebar:
 
+For cloud providers, copy `.env.example` to `.env` and set the matching `GROQ_API_KEY`, `HUGGINGFACE_API_KEY`, or `TOGETHER_API_KEY`. Leave these keys blank when using Ollama.
+
 | Variable | Description | Default |
 |---|---|---|
 | `OLLAMA_BASE_URL` | Local Ollama endpoint | `http://localhost:11434` |
