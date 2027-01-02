@@ -13,7 +13,6 @@
 
   const state = {
     view: "overview",
-    theme: savedPrefs.theme || "dark",
     topK: savedPrefs.topK ?? 6,
     minScore: savedPrefs.minScore ?? 0.15,
     hybrid: savedPrefs.hybrid ?? true,
@@ -39,7 +38,6 @@
       localStorage.setItem(
         "documind_prefs",
         JSON.stringify({
-          theme: state.theme,
           topK: state.topK,
           minScore: state.minScore,
           hybrid: state.hybrid,
@@ -74,40 +72,26 @@
     indicator.style.transform = `translate3d(${activeTab.offsetLeft - 3}px, 0, 0)`;
   }
 
-  function switchView(nextView, event = null) {
+  function switchView(nextView) {
     if (!["overview", "studio", "vault"].includes(nextView)) return;
-    const apply = () => {
-      state.view = nextView;
-      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
-      $(`view-${nextView}`)?.classList.add("active");
+    state.view = nextView;
+    document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+    $(`view-${nextView}`)?.classList.add("active");
 
-      document.querySelectorAll(".nav-tab, .m-nav-btn").forEach((btn) => {
-        const isCurrent = btn.dataset.view === nextView;
-        btn.classList.toggle("active", isCurrent);
-        if (btn.hasAttribute("aria-selected")) btn.setAttribute("aria-selected", String(isCurrent));
-      });
-      updateNavIndicator();
-      if (window.location.hash !== `#${nextView}`) {
-        history.replaceState(null, "", `#${nextView}`);
-      }
-    };
-
-    if (event) {
-      window.DocuMindFX.triggerClickReveal(event, null, apply);
-    } else {
-      apply();
+    document.querySelectorAll(".nav-tab, .m-nav-btn").forEach((btn) => {
+      const isCurrent = btn.dataset.view === nextView;
+      btn.classList.toggle("active", isCurrent);
+      if (btn.hasAttribute("aria-selected")) btn.setAttribute("aria-selected", String(isCurrent));
+    });
+    updateNavIndicator();
+    if (window.location.hash !== `#${nextView}`) {
+      history.replaceState(null, "", `#${nextView}`);
     }
   }
 
   /* ========================================================================
-     2. THEME & HARDWARE SWITCHES SYNC
+     2. HARDWARE SWITCHES SYNC
      ======================================================================== */
-  function applyTheme(theme) {
-    state.theme = theme;
-    document.documentElement.setAttribute("data-theme", theme);
-    $("btn-theme").textContent = theme === "dark" ? "☾" : "☀";
-    savePrefs();
-  }
 
   function syncTuningControls() {
     // Top-K
@@ -672,17 +656,6 @@
       $("api-key-input").classList.toggle("hidden", p.includes("Ollama") || p.includes("Simple"));
     });
 
-    // Theme & FX toggles
-    $("btn-theme").addEventListener("click", (e) => {
-      const next = state.theme === "dark" ? "light" : "dark";
-      window.DocuMindFX.triggerClickReveal(e, null, () => applyTheme(next));
-    });
-    $("btn-fx").addEventListener("click", (e) => {
-      const next = !window.DocuMindFX.isEnabled();
-      window.DocuMindFX.setEnabled(next);
-      e.currentTarget.classList.toggle("active", next);
-    });
-
     // Precision Tuning Sync (Topbar RRF + Vault Lab)
     const toggleHybrid = () => {
       state.hybrid = !state.hybrid;
@@ -755,7 +728,6 @@
     });
 
     $("btn-clear-chat").addEventListener("click", () => {
-      window.DocuMindFX.disintegrateElement($("chat-stream"));
       state.messages = [];
       $("chat-stream").innerHTML = `
         <div class="chat-welcome">
@@ -787,7 +759,6 @@
   }
 
   async function init() {
-    applyTheme(state.theme);
     syncTuningControls();
     bindEvents();
     window.DocuMindFX.init();
